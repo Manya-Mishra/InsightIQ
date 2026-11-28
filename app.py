@@ -1,10 +1,10 @@
 
 import hashlib
 import io
-
 import streamlit as st
 import pandas as pd
 import plotly.express as px
+
 from pandas.errors import EmptyDataError
 
 from analytics.cleaning import (
@@ -109,7 +109,7 @@ if len(df.columns) == 0:
 df.columns = df.columns.astype(str).str.strip()
 
 # --------------------------------------------------
-# AUTOMATIC DATE COLUMN DETECTION
+# 5. AUTOMATIC DATE COLUMN DETECTION
 # --------------------------------------------------
 
 date_keywords = ["date", "time", "timestamp"]
@@ -151,7 +151,7 @@ st.success("Dataset uploaded and loaded successfully!")
 
 
 # --------------------------------------------------
-# 5. DATASET PREVIEW
+# 6. DATASET PREVIEW
 # --------------------------------------------------
 
 st.header("1. Dataset Preview")
@@ -163,7 +163,7 @@ st.dataframe(
 
 
 # --------------------------------------------------
-# 6. DATA QUALITY OVERVIEW
+# 7. DATA QUALITY OVERVIEW
 # --------------------------------------------------
 
 st.header("2. Dataset Overview")
@@ -192,7 +192,7 @@ with col4:
 
 
 # --------------------------------------------------
-# 7. MISSING VALUE REPORT
+# 8. MISSING VALUE REPORT
 # --------------------------------------------------
 
 st.subheader("Missing Values by Column")
@@ -206,7 +206,7 @@ st.dataframe(
 
 
 # --------------------------------------------------
-# 8. COLUMN INFORMATION
+# 9. COLUMN INFORMATION
 # --------------------------------------------------
 
 st.header("3. Column Information")
@@ -225,7 +225,7 @@ st.dataframe(
 
 
 # --------------------------------------------------
-# 9. COLUMN CLASSIFICATION
+# 10. COLUMN CLASSIFICATION
 # --------------------------------------------------
 
 st.header("4. Column Classification")
@@ -258,7 +258,7 @@ with col3:
 
 
 # --------------------------------------------------
-# 10. STATISTICAL SUMMARY
+# 11. STATISTICAL SUMMARY
 # --------------------------------------------------
 
 st.header("5. Statistical Summary")
@@ -273,7 +273,7 @@ else:
 
 
 # --------------------------------------------------
-# 11. DATA VISUALIZATION
+# 12. DATA VISUALIZATION
 # --------------------------------------------------
 
 st.header("6. Data Visualization")
@@ -387,7 +387,7 @@ else:
 
 
 # --------------------------------------------------
-# 12. DATA CLEANING CONTROLS
+# 13. DATA CLEANING CONTROLS
 # --------------------------------------------------
 
 st.divider()
@@ -443,7 +443,7 @@ with st.expander("Configure Cleaning Options", expanded=True):
 
 
 # --------------------------------------------------
-# 13. RUN CLEANING
+# 14. RUN CLEANING
 # --------------------------------------------------
 
 if st.button("Clean Dataset", type="primary"):
@@ -467,7 +467,7 @@ if st.button("Clean Dataset", type="primary"):
 
 
 # --------------------------------------------------
-# 14. DISPLAY CLEANED DATASET
+# 15. DISPLAY CLEANED DATASET
 # --------------------------------------------------
 
 cleaned_df = st.session_state.get("cleaned_df")
@@ -507,7 +507,7 @@ if (
 
 
     # --------------------------------------------------
-    # 15. BEFORE AND AFTER COMPARISON
+    # 16. BEFORE AND AFTER COMPARISON
     # --------------------------------------------------
 
     st.subheader("Before vs After Cleaning")
@@ -558,7 +558,7 @@ if (
 
 
     # --------------------------------------------------
-    # 16. DOWNLOAD CLEANED DATASET
+    # 17. DOWNLOAD CLEANED DATASET
     # --------------------------------------------------
 
     st.subheader("Download Results")
@@ -575,7 +575,7 @@ if (
     )
 
 # --------------------------------------------------
-# AUTOMATED KPI GENERATION
+# 18. AUTOMATED KPI GENERATION
 # --------------------------------------------------
 
 st.divider()
@@ -659,12 +659,12 @@ else:
     )
 
 # --------------------------------------------------
-# 17. ADVANCED EXPLORATORY DATA ANALYSIS
+# 19. ADVANCED EXPLORATORY DATA ANALYSIS
 # --------------------------------------------------
 
 st.divider()
 
-st.header("9. Advanced Exploratory Data Analysis")
+st.header("10. Advanced Exploratory Data Analysis")
 
 # Use cleaned data for analysis if cleaning has been
 # performed on the currently uploaded file.
@@ -704,7 +704,7 @@ eda_datetime_columns = analysis_df.select_dtypes(
 
 
 # --------------------------------------------------
-# 17A. OUTLIER DETECTION
+# 19A. OUTLIER DETECTION
 # --------------------------------------------------
 
 st.subheader("A. Outlier Detection")
@@ -750,7 +750,7 @@ else:
 
 
 # --------------------------------------------------
-# 17B. CORRELATION ANALYSIS
+# 19B. CORRELATION ANALYSIS
 # --------------------------------------------------
 
 st.subheader("B. Correlation Analysis")
@@ -789,7 +789,7 @@ else:
 
 
 # --------------------------------------------------
-# 17C. DISTRIBUTION ANALYSIS
+# 19C. DISTRIBUTION ANALYSIS
 # --------------------------------------------------
 
 st.subheader("C. Distribution Analysis")
@@ -880,7 +880,7 @@ else:
 
 
 # --------------------------------------------------
-# 17D. CATEGORICAL ANALYSIS
+# 19D. CATEGORICAL ANALYSIS
 # --------------------------------------------------
 
 st.subheader("D. Categorical Analysis")
@@ -921,7 +921,7 @@ else:
 
 
 # --------------------------------------------------
-# 17E. NUMERIC RELATIONSHIP ANALYSIS
+# 19E. NUMERIC RELATIONSHIP ANALYSIS
 # --------------------------------------------------
 
 st.subheader("E. Relationship Analysis")
@@ -992,7 +992,7 @@ else:
 
 
 # --------------------------------------------------
-# 17F. TIME TREND ANALYSIS
+# 19F. TIME TREND ANALYSIS
 # --------------------------------------------------
 
 st.subheader("F. Time Trend Analysis")
@@ -1072,7 +1072,7 @@ else:
 
 
 # --------------------------------------------------
-# 18. FOOTER
+# 20. FOOTER
 # --------------------------------------------------
 
 st.divider()
