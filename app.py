@@ -1078,8 +1078,8 @@ else:
 st.divider()
 
 st.caption(
-    "Current version: Dataset profiling, data cleaning, "
-    "and advanced exploratory data analysis. "
-    "Automated KPIs, business insights, and AI recommendations "
-    "will be added in later milestones..."
+    "Current version: Dataset profiling, automated data cleaning, "
+    "business KPI generation, and advanced exploratory data analysis. "
+    "Automated business insights and AI-powered recommendations "
+    "will be added in later milestones."
 )
