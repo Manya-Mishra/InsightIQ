@@ -23,6 +23,7 @@ from analytics.eda import (
 )
 
 from analytics.kpi import get_kpi_summary
+from analytics.insights import generate_business_insights
 
 
 # --------------------------------------------------
@@ -1070,9 +1071,144 @@ else:
         "automatically detected."
     )
 
+# --------------------------------------------------
+# 20. AUTOMATED BUSINESS INSIGHTS
+# --------------------------------------------------
+
+st.divider()
+
+st.header("11. Automated Business Insights")
+
+st.write(
+    "The platform analyzes the dataset and identifies "
+    "important business patterns, data-quality issues, "
+    "anomalies, and potential areas for investigation."
+)
+
+# Use cleaned dataset if available
+if (
+    st.session_state.get("cleaned_df") is not None
+    and st.session_state.get("cleaned_file_key") == file_key
+):
+
+    insights_df = st.session_state["cleaned_df"]
+
+    st.info(
+        "Business insights are generated using the cleaned dataset."
+    )
+
+else:
+
+    insights_df = df
+
+    st.info(
+        "Business insights are generated using the original dataset."
+    )
+
+
+# Generate insights
+insight_results = generate_business_insights(
+    insights_df
+)
+
+
+if not insight_results.empty:
+
+    # --------------------------------------------------
+    # INSIGHT SUMMARY
+    # --------------------------------------------------
+
+    high_priority = (
+        insight_results["Priority"]
+        .eq("High")
+        .sum()
+    )
+
+    medium_priority = (
+        insight_results["Priority"]
+        .eq("Medium")
+        .sum()
+    )
+
+    low_priority = (
+        insight_results["Priority"]
+        .eq("Low")
+        .sum()
+    )
+
+    col1, col2, col3 = st.columns(3)
+
+    with col1:
+        st.metric(
+            "High Priority Insights",
+            int(high_priority)
+        )
+
+    with col2:
+        st.metric(
+            "Medium Priority Insights",
+            int(medium_priority)
+        )
+
+    with col3:
+        st.metric(
+            "Total Insights",
+            len(insight_results)
+        )
+
+
+    # --------------------------------------------------
+    # BUSINESS INSIGHTS
+    # --------------------------------------------------
+
+    st.subheader("Key Findings")
+
+    for _, row in insight_results.iterrows():
+
+        if row["Priority"] == "High":
+            icon = "🔴"
+
+        elif row["Priority"] == "Medium":
+            icon = "🟠"
+
+        else:
+            icon = "🟢"
+
+        st.markdown(
+            f"### {icon} {row['Type']}"
+        )
+
+        st.write(
+            f"**Insight:** {row['Insight']}"
+        )
+
+        st.write(
+            f"**Recommendation:** {row['Recommendation']}"
+        )
+
+        st.divider()
+
+
+    # --------------------------------------------------
+    # INSIGHT TABLE
+    # --------------------------------------------------
+
+    st.subheader("Insight Summary Table")
+
+    st.dataframe(
+        insight_results,
+        use_container_width=True
+    )
+
+else:
+
+    st.info(
+        "No significant business insights were identified "
+        "from the available dataset."
+    )
 
 # --------------------------------------------------
-# 20. FOOTER
+# 21. FOOTER
 # --------------------------------------------------
 
 st.divider()
