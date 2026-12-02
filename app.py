@@ -22,6 +22,12 @@ from analytics.eda import (
     get_time_trend,
 )
 
+from analytics.recommendations import (
+    generate_problem_statement,
+    generate_business_impact,
+    generate_recommendations,
+)
+
 from analytics.kpi import get_kpi_summary
 from analytics.insights import generate_business_insights
 
@@ -1208,7 +1214,114 @@ else:
     )
 
 # --------------------------------------------------
-# 21. FOOTER
+# 21. BUSINESS PROBLEM & RECOMMENDATIONS
+# --------------------------------------------------
+
+st.divider()
+
+st.header("12. Business Problem & Recommendations")
+
+st.write(
+    "This section converts analytical findings into "
+    "a business problem statement, potential business "
+    "impact, and actionable recommendations."
+)
+
+
+# --------------------------------------------------
+# PROBLEM STATEMENT
+# --------------------------------------------------
+
+problem_statement = generate_problem_statement(
+    insight_results
+)
+
+st.subheader("🎯 Business Problem")
+
+st.info(problem_statement)
+
+
+# --------------------------------------------------
+# BUSINESS IMPACT
+# --------------------------------------------------
+
+business_impact = generate_business_impact(
+    insight_results
+)
+
+st.subheader("📊 Potential Business Impact")
+
+st.write(business_impact)
+
+
+# --------------------------------------------------
+# RECOMMENDATIONS
+# --------------------------------------------------
+
+recommendation_results = generate_recommendations(
+    insight_results
+)
+
+if not recommendation_results.empty:
+
+    st.subheader("💡 Recommended Actions")
+
+    for _, row in recommendation_results.iterrows():
+
+        if row["Priority"] == "High":
+
+            priority_icon = "🔴"
+
+        elif row["Priority"] == "Medium":
+
+            priority_icon = "🟠"
+
+        else:
+
+            priority_icon = "🟢"
+
+        st.markdown(
+            f"### {priority_icon} "
+            f"{row['Business Area']}"
+        )
+
+        st.write(
+            f"**Finding:** {row['Finding']}"
+        )
+
+        st.write(
+            f"**Recommended Action:** "
+            f"{row['Recommended Action']}"
+        )
+
+        st.write(
+            f"**Priority:** {row['Priority']}"
+        )
+
+        st.divider()
+
+
+    # --------------------------------------------------
+    # RECOMMENDATION TABLE
+    # --------------------------------------------------
+
+    st.subheader("Recommendation Summary")
+
+    st.dataframe(
+        recommendation_results,
+        use_container_width=True
+    )
+
+else:
+
+    st.info(
+        "No recommendations could be generated "
+        "from the available findings."
+    )
+
+
+# --------------------------------------------------
+# 22. FOOTER
 # --------------------------------------------------
 
 st.divider()
