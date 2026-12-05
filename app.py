@@ -1117,8 +1117,17 @@ insight_results = generate_business_insights(
     insights_df
 )
 
+# --------------------------------------------------
+# RANK AND PRIORITIZE INSIGHTS
+# --------------------------------------------------
 
-if not insight_results.empty:
+ranked_insights = rank_business_insights(
+    insight_results,
+    top_n=8
+)
+
+
+if not ranked_insights.empty:
 
     # --------------------------------------------------
     # INSIGHT SUMMARY
@@ -1169,6 +1178,11 @@ if not insight_results.empty:
 
     st.subheader("Key Findings")
 
+    st.caption(
+    "Showing the highest-ranked business findings "
+    "based on priority and business relevance."
+)
+
     for _, row in insight_results.iterrows():
 
         if row["Priority"] == "High":
@@ -1190,6 +1204,10 @@ if not insight_results.empty:
 
         st.write(
             f"**Recommendation:** {row['Recommendation']}"
+        )
+
+        st.write(
+            f"**Insight Score:** {row['Insight Score']}/100"
         )
 
         st.divider()
@@ -1233,7 +1251,7 @@ st.write(
 # --------------------------------------------------
 
 problem_statement = generate_problem_statement(
-    insight_results
+    ranked_insights
 )
 
 st.subheader("🎯 Business Problem")
@@ -1246,7 +1264,7 @@ st.info(problem_statement)
 # --------------------------------------------------
 
 business_impact = generate_business_impact(
-    insight_results
+    ranked_insights
 )
 
 st.subheader("📊 Potential Business Impact")
@@ -1259,7 +1277,7 @@ st.write(business_impact)
 # --------------------------------------------------
 
 recommendation_results = generate_recommendations(
-    insight_results
+    ranked_insights
 )
 
 if not recommendation_results.empty:
