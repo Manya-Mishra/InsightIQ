@@ -1077,8 +1077,9 @@ else:
         "automatically detected."
     )
 
+
 # --------------------------------------------------
-# 11. AUTOMATED BUSINESS INSIGHTS
+# 20. AUTOMATED BUSINESS INSIGHTS
 # --------------------------------------------------
 
 st.divider()
@@ -1091,7 +1092,10 @@ st.write(
     "anomalies, and potential areas for investigation."
 )
 
-# Use cleaned dataset if available
+# --------------------------------------------------
+# SELECT DATASET
+# --------------------------------------------------
+
 if (
     st.session_state.get("cleaned_df") is not None
     and st.session_state.get("cleaned_file_key") == file_key
@@ -1112,10 +1116,14 @@ else:
     )
 
 
-# Generate insights
+# --------------------------------------------------
+# GENERATE BUSINESS INSIGHTS
+# --------------------------------------------------
+
 insight_results = generate_business_insights(
     insights_df
 )
+
 
 # --------------------------------------------------
 # RANK AND PRIORITIZE INSIGHTS
@@ -1127,11 +1135,15 @@ ranked_insights = rank_business_insights(
 )
 
 
-if not ranked_insights.empty:
+# --------------------------------------------------
+# DISPLAY BUSINESS INSIGHTS
+# --------------------------------------------------
 
-    # --------------------------------------------------
+if not insight_results.empty:
+
+    # ----------------------------------------------
     # INSIGHT SUMMARY
-    # --------------------------------------------------
+    # ----------------------------------------------
 
     high_priority = (
         insight_results["Priority"]
@@ -1151,37 +1163,43 @@ if not ranked_insights.empty:
         .sum()
     )
 
-    col1, col2, col3 = st.columns(3)
+    col1, col2, col3, col4 = st.columns(4)
 
     with col1:
         st.metric(
-            "High Priority Insights",
+            "High Priority",
             int(high_priority)
         )
 
     with col2:
         st.metric(
-            "Medium Priority Insights",
+            "Medium Priority",
             int(medium_priority)
         )
 
     with col3:
+        st.metric(
+            "Low Priority",
+            int(low_priority)
+        )
+
+    with col4:
         st.metric(
             "Total Insights",
             len(insight_results)
         )
 
 
-    # --------------------------------------------------
-    # BUSINESS INSIGHTS
-    # --------------------------------------------------
+    # ----------------------------------------------
+    # KEY FINDINGS
+    # ----------------------------------------------
 
     st.subheader("Key Findings")
 
     st.caption(
-    "Showing the highest-ranked business findings "
-    "based on priority and business relevance."
-)
+        "Showing the highest-ranked business findings "
+        "based on priority and business relevance."
+    )
 
     for _, row in ranked_insights.iterrows():
 
@@ -1195,7 +1213,7 @@ if not ranked_insights.empty:
             icon = "🟢"
 
         st.markdown(
-            f"### {icon} {row['Type']}"
+            f"### {icon} #{row['Rank']} {row['Type']}"
         )
 
         st.write(
@@ -1213,14 +1231,14 @@ if not ranked_insights.empty:
         st.divider()
 
 
-    # --------------------------------------------------
-    # INSIGHT TABLE
-    # --------------------------------------------------
+    # ----------------------------------------------
+    # RANKED INSIGHT TABLE
+    # ----------------------------------------------
 
-    st.subheader("Insight Summary Table")
+    st.subheader("Ranked Insight Summary")
 
     st.dataframe(
-        insight_results,
+        ranked_insights,
         use_container_width=True
     )
 
@@ -1230,6 +1248,7 @@ else:
         "No significant business insights were identified "
         "from the available dataset."
     )
+
 
 # --------------------------------------------------
 # 21. BUSINESS PROBLEM & RECOMMENDATIONS
@@ -1245,97 +1264,102 @@ st.write(
     "impact, and actionable recommendations."
 )
 
+if not ranked_insights.empty:
 
-# --------------------------------------------------
-# PROBLEM STATEMENT
-# --------------------------------------------------
+    # ----------------------------------------------
+    # BUSINESS PROBLEM
+    # ----------------------------------------------
 
-problem_statement = generate_problem_statement(
-    ranked_insights
-)
-
-st.subheader("🎯 Business Problem")
-
-st.info(problem_statement)
-
-
-# --------------------------------------------------
-# BUSINESS IMPACT
-# --------------------------------------------------
-
-business_impact = generate_business_impact(
-    ranked_insights
-)
-
-st.subheader("📊 Potential Business Impact")
-
-st.write(business_impact)
-
-
-# --------------------------------------------------
-# RECOMMENDATIONS
-# --------------------------------------------------
-
-recommendation_results = generate_recommendations(
-    ranked_insights
-)
-
-if not recommendation_results.empty:
-
-    st.subheader("💡 Recommended Actions")
-
-    for _, row in recommendation_results.iterrows():
-
-        if row["Priority"] == "High":
-
-            priority_icon = "🔴"
-
-        elif row["Priority"] == "Medium":
-
-            priority_icon = "🟠"
-
-        else:
-
-            priority_icon = "🟢"
-
-        st.markdown(
-            f"### {priority_icon} "
-            f"{row['Business Area']}"
-        )
-
-        st.write(
-            f"**Finding:** {row['Finding']}"
-        )
-
-        st.write(
-            f"**Recommended Action:** "
-            f"{row['Recommended Action']}"
-        )
-
-        st.write(
-            f"**Priority:** {row['Priority']}"
-        )
-
-        st.divider()
-
-
-    # --------------------------------------------------
-    # RECOMMENDATION TABLE
-    # --------------------------------------------------
-
-    st.subheader("Recommendation Summary")
-
-    st.dataframe(
-        recommendation_results,
-        use_container_width=True
+    problem_statement = generate_problem_statement(
+        ranked_insights
     )
+
+    st.subheader("🎯 Business Problem")
+
+    st.info(problem_statement)
+
+
+    # ----------------------------------------------
+    # BUSINESS IMPACT
+    # ----------------------------------------------
+
+    business_impact = generate_business_impact(
+        ranked_insights
+    )
+
+    st.subheader("📊 Potential Business Impact")
+
+    st.write(business_impact)
+
+
+    # ----------------------------------------------
+    # RECOMMENDATIONS
+    # ----------------------------------------------
+
+    recommendation_results = generate_recommendations(
+        ranked_insights
+    )
+
+    if (
+        recommendation_results is not None
+        and not recommendation_results.empty
+    ):
+
+        st.subheader("💡 Recommended Actions")
+
+        for _, row in recommendation_results.iterrows():
+
+            if row["Priority"] == "High":
+                priority_icon = "🔴"
+
+            elif row["Priority"] == "Medium":
+                priority_icon = "🟠"
+
+            else:
+                priority_icon = "🟢"
+
+            st.markdown(
+                f"### {priority_icon} "
+                f"{row['Business Area']}"
+            )
+
+            st.write(
+                f"**Finding:** {row['Finding']}"
+            )
+
+            st.write(
+                f"**Recommended Action:** "
+                f"{row['Recommended Action']}"
+            )
+
+            st.write(
+                f"**Priority:** {row['Priority']}"
+            )
+
+            st.divider()
+
+
+        st.subheader("Recommendation Summary")
+
+        st.dataframe(
+            recommendation_results,
+            use_container_width=True
+        )
+
+    else:
+
+        st.info(
+            "No recommendations could be generated "
+            "from the available findings."
+        )
 
 else:
 
     st.info(
-        "No recommendations could be generated "
-        "from the available findings."
+        "Business problem statements and recommendations "
+        "will appear when relevant insights are identified."
     )
+
 
 
 # --------------------------------------------------
