@@ -1183,7 +1183,7 @@ if not ranked_insights.empty:
     "based on priority and business relevance."
 )
 
-    for _, row in insight_results.iterrows():
+    for _, row in ranked_insights.iterrows():
 
         if row["Priority"] == "High":
             icon = "🔴"
