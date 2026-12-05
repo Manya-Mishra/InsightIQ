@@ -1,4 +1,5 @@
 
+
 import pandas as pd
 
 
@@ -7,10 +8,6 @@ import pandas as pd
 # --------------------------------------------------
 
 def calculate_insight_score(row):
-    """
-    Calculate a transparent heuristic score
-    between 0 and 100.
-    """
 
     priority_scores = {
         "High": 80,
@@ -49,42 +46,42 @@ def calculate_insight_score(row):
 # 2. RANK BUSINESS INSIGHTS
 # --------------------------------------------------
 
-def rank_business_insights(
-    insight_results,
-    top_n=8
-):
-    """
-    Rank insights using priority and business relevance.
-    Return the highest-ranked findings.
-    """
+def rank_business_insights(insight_results, top_n=8):
 
     if insight_results is None or insight_results.empty:
         return pd.DataFrame()
 
     ranked_df = insight_results.copy()
 
-    # Calculate scores
+    # Verify required columns
+    required_columns = ["Priority", "Type"]
+
+    for column in required_columns:
+        if column not in ranked_df.columns:
+            raise ValueError(
+                f"Missing required column: {column}"
+            )
+
+    # IMPORTANT: Generate Insight Score column
     ranked_df["Insight Score"] = ranked_df.apply(
         calculate_insight_score,
         axis=1
     )
 
-    # Sort from highest to lowest score
+    # Sort by score
     ranked_df = ranked_df.sort_values(
         by="Insight Score",
         ascending=False
     )
 
-    # Assign ranking numbers
     ranked_df = ranked_df.reset_index(drop=True)
 
+    # Add ranking
     ranked_df.insert(
         0,
         "Rank",
         range(1, len(ranked_df) + 1)
     )
 
-    # Keep only the top findings
-    ranked_df = ranked_df.head(top_n)
-
-    return ranked_df
+    # Return top-ranked insights
+    return ranked_df.head(top_n)
