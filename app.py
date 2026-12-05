@@ -30,7 +30,7 @@ from analytics.recommendations import (
 
 from analytics.kpi import get_kpi_summary
 from analytics.insights import generate_business_insights
-
+from analytics.prioritization import rank_business_insights
 
 # --------------------------------------------------
 # 1. PAGE CONFIGURATION
@@ -1078,7 +1078,7 @@ else:
     )
 
 # --------------------------------------------------
-# 20. AUTOMATED BUSINESS INSIGHTS
+# 11. AUTOMATED BUSINESS INSIGHTS
 # --------------------------------------------------
 
 st.divider()
