@@ -41,15 +41,32 @@ def find_column_by_keywords(columns, keywords):
     return None
 
 
-def add_insight(insights, insight_type, priority,
-                description, recommendation):
-
+def add_insight(
+    insights,
+    insight_type,
+    priority,
+    description,
+    recommendation,
+    affected_count=None,
+    affected_unit=None,
+    affected_percentage=None,
+    metric_column=None,
+    metric_value=None,
+    business_category=None
+):
     insights.append({
         "Type": insight_type,
         "Priority": priority,
         "Insight": description,
-        "Recommendation": recommendation
+        "Recommendation": recommendation,
+        "Affected Count": affected_count,
+        "Affected Unit": affected_unit,
+        "Affected Percentage": affected_percentage,
+        "Metric Column": metric_column,
+        "Metric Value": metric_value,
+        "Business Category": business_category
     })
+
 
 
 # --------------------------------------------------
@@ -98,7 +115,12 @@ def generate_business_insights(df):
             "High",
             f"{missing_percentage:.1f}% of dataset values are missing.",
             "Investigate missing data in important business columns "
-            "before using the dataset for decisions."
+            "before using the dataset for decisions.",
+            affected_count=missing_values,
+            affected_unit="cells",
+            affected_percentage=missing_percentage,
+            metric_value=missing_percentage,
+            business_category="Data Quality"
         )
 
     elif missing_percentage > 5:
@@ -109,7 +131,12 @@ def generate_business_insights(df):
             "Medium",
             f"{missing_percentage:.1f}% of dataset values are missing.",
             "Review columns with missing values and apply "
-            "appropriate cleaning strategies."
+            "appropriate cleaning strategies.",
+            affected_count=missing_values,
+            affected_unit="cells",
+            affected_percentage=missing_percentage,
+            metric_value=missing_percentage,
+            business_category="Data Quality"
         )
 
     duplicate_count = int(df.duplicated().sum())
@@ -128,7 +155,12 @@ def generate_business_insights(df):
             f"{duplicate_count} duplicate rows were detected "
             f"({duplicate_percentage:.1f}% of records).",
             "Validate duplicate records and remove only those "
-            "that represent unintended repetitions."
+            "that represent unintended repetitions.",
+            affected_count=duplicate_count,
+            affected_unit="rows",
+            affected_percentage=duplicate_percentage,
+            metric_value=duplicate_percentage,
+            business_category="Data Quality"
         )
 
     # --------------------------------------------------
@@ -208,7 +240,12 @@ def generate_business_insights(df):
                 f"outliers ({percentage:.1f}% of valid values).",
                 f"Investigate unusual {column} observations "
                 "before deciding whether they are genuine "
-                "business events or data errors."
+                "business events or data errors.",
+                affected_count=len(outliers),
+                affected_unit="values",
+                affected_percentage=percentage,
+                metric_column=column,
+                business_category="Anomaly"
             )
 
     # --------------------------------------------------
