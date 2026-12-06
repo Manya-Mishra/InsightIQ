@@ -1125,9 +1125,9 @@ insight_results = generate_business_insights(
 )
 
 
-# --------------------------------------------------
+# -------------------------------------------------
 # RANK AND PRIORITIZE INSIGHTS
-# --------------------------------------------------
+# -------------------------------------------------
 
 ranked_insights = rank_business_insights(
     insight_results,
