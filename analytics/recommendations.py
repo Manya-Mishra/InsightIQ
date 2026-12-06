@@ -63,13 +63,24 @@ def generate_problem_statement(insight_results):
 # 2. GENERATE BUSINESS IMPACT
 # --------------------------------------------------
 
+
 def generate_business_impact(insight_results):
 
-    if insight_results.empty:
+    if insight_results is None or insight_results.empty:
         return (
             "Business impact cannot be determined because "
             "no significant analytical findings were identified."
         )
+
+    required_columns = ["Priority", "Type"]
+
+    for column in required_columns:
+        if column not in insight_results.columns:
+            raise ValueError(
+                f"Missing required column: {column}"
+            )
+
+    total_findings = len(insight_results)
 
     high_priority_count = (
         insight_results["Priority"]
@@ -83,32 +94,53 @@ def generate_business_impact(insight_results):
         .sum()
     )
 
+    low_priority_count = (
+        insight_results["Priority"]
+        .eq("Low")
+        .sum()
+    )
+
     impact_parts = []
+
+    impact_parts.append(
+        f"The analysis identified {total_findings} findings "
+        f"across {insight_results['Type'].nunique()} "
+        "business insight categories."
+    )
 
     if high_priority_count > 0:
 
         impact_parts.append(
-            f"{high_priority_count} high-priority "
-            "finding(s) may directly affect business "
-            "performance or data reliability."
+            f"{high_priority_count} high-priority finding(s) "
+            "require attention because they may affect "
+            "business performance, data reliability, "
+            "or operational decision-making."
         )
 
     if medium_priority_count > 0:
 
         impact_parts.append(
-            f"{medium_priority_count} medium-priority "
-            "finding(s) may indicate areas where operational "
-            "or analytical improvements are possible."
+            f"{medium_priority_count} medium-priority finding(s) "
+            "highlight potential areas for operational "
+            "or analytical improvement."
         )
 
-    if not impact_parts:
+    if low_priority_count > 0:
 
         impact_parts.append(
-            "The identified findings appear to have "
-            "relatively low immediate business risk."
+            f"{low_priority_count} low-priority finding(s) "
+            "represent opportunities for monitoring "
+            "and continuous improvement."
         )
 
+    impact_parts.append(
+        "These findings indicate potential areas of business "
+        "exposure. Actual financial losses or revenue impact "
+        "cannot be quantified without supporting business data."
+    )
+
     return " ".join(impact_parts)
+
 
 
 # --------------------------------------------------
