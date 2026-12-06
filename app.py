@@ -1141,9 +1141,9 @@ ranked_insights = rank_business_insights(
 
 if not insight_results.empty:
 
-    # ----------------------------------------------
+    # ---------------------------------------------
     # INSIGHT SUMMARY
-    # ----------------------------------------------
+    # ---------------------------------------------
 
     high_priority = (
         insight_results["Priority"]
