@@ -1284,9 +1284,9 @@ if not ranked_insights.empty:
     # ----------------------------------------------
 
     business_impact = generate_business_impact(
-        ranked_insights
+    insight_results
     )
-
+    
     st.subheader("📊 Potential Business Impact")
 
     st.write(business_impact)
