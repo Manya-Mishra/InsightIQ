@@ -164,7 +164,8 @@ def generate_recommendations(insight_results):
 
         insight = row["Insight"]
 
-        recommendation = row["Recommendation"]
+        recommendation = row.get("Recommendation", "")
+
 
         if "data quality" in insight_type:
 
@@ -223,6 +224,12 @@ def generate_recommendations(insight_results):
         else:
 
             action = recommendation
+
+        # Prefer the recommendation generated from the actual finding.
+        # Use the predefined action only as a fallback.
+
+        if pd.notna(recommendation) and str(recommendation).strip():
+            action = str(recommendation).strip()
 
         recommendations.append({
             "Priority": priority,
