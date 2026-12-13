@@ -31,6 +31,7 @@ from analytics.recommendations import (
 from analytics.kpi import get_kpi_summary
 from analytics.insights import generate_business_insights
 from analytics.prioritization import rank_business_insights
+from analytics.profiling import profile_dataset
 
 # --------------------------------------------------
 # 1. PAGE CONFIGURATION
@@ -154,6 +155,14 @@ if df.columns.duplicated().any():
     st.dataframe(df.head(), use_container_width=True)
     st.stop()
 
+# Generate dataset profile
+try:
+    profiling_results = profile_dataset(df)
+
+except Exception as e:
+    st.error(f"Unable to generate dataset profile: {e}")
+    st.stop()
+
 st.success("Dataset uploaded and loaded successfully!")
 
 
@@ -197,6 +206,31 @@ with col4:
         f"{quality['duplicate_rows']:,}"
     )
 
+# Additional profiling metrics
+
+profile_summary = profiling_results["dataset_summary"]
+
+st.subheader("Dataset Completeness")
+
+profile_col1, profile_col2, profile_col3 = st.columns(3)
+
+with profile_col1:
+    st.metric(
+        "Complete Rows",
+        f"{profile_summary['Complete Rows']:,}"
+    )
+
+with profile_col2:
+    st.metric(
+        "Incomplete Rows",
+        f"{profile_summary['Incomplete Rows']:,}"
+    )
+
+with profile_col3:
+    st.metric(
+        "Data Completeness",
+        f"{profile_summary['Data Completeness']:.2f}%"
+    )
 
 # --------------------------------------------------
 # 8. MISSING VALUE REPORT
@@ -213,21 +247,22 @@ st.dataframe(
 
 
 # --------------------------------------------------
-# 9. COLUMN INFORMATION
+# 9. DETAILED COLUMN PROFILING
 # --------------------------------------------------
 
-st.header("3. Column Information")
+st.header("3. Detailed Column Profiling")
 
-column_info = pd.DataFrame({
-    "Column": df.columns,
-    "Data Type": df.dtypes.astype(str).values,
-    "Missing Values": df.isnull().sum().values,
-    "Unique Values": df.nunique().values
-})
+st.write(
+    "The platform automatically identifies column roles "
+    "and calculates statistics based on the detected data type."
+)
+
+column_profiles = profiling_results["column_profiles"]
 
 st.dataframe(
-    column_info,
-    use_container_width=True
+    column_profiles,
+    use_container_width=True,
+    hide_index=True
 )
 
 
