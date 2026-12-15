@@ -962,49 +962,79 @@ else:
     st.info("No categorical columns found.")
 
 
+
 # --------------------------------------------------
 # 19E. NUMERIC RELATIONSHIP ANALYSIS
 # --------------------------------------------------
 
 st.subheader("E. Relationship Analysis")
 
-if len(eda_numeric_columns) >= 2:
+# Keep numeric columns that have more than one distinct value.
+relationship_numeric_columns = [
+    column
+    for column in eda_numeric_columns
+    if analysis_df[column].nunique(dropna=True) > 1
+]
+
+if len(relationship_numeric_columns) >= 2:
 
     col1, col2 = st.columns(2)
 
     with col1:
-
         x_column = st.selectbox(
             "Select X-axis column",
-            eda_numeric_columns,
+            relationship_numeric_columns,
             key="relationship_x"
         )
 
-    with col2:
+    # Do not allow the same column on both axes.
+    y_options = [
+        column
+        for column in relationship_numeric_columns
+        if column != x_column
+    ]
 
+    with col2:
         y_column = st.selectbox(
             "Select Y-axis column",
-            [
-                column for column in eda_numeric_columns
-                if column != x_column
-            ],
+            y_options,
             key="relationship_y"
         )
 
-    relationship_df = get_relationship_data(
-        analysis_df,
-        x_column,
-        y_column
+    # Prepare selected columns.
+    relationship_df = analysis_df[
+        [x_column, y_column]
+    ].copy()
+
+    # Ensure both columns contain numeric values.
+    relationship_df[x_column] = pd.to_numeric(
+        relationship_df[x_column],
+        errors="coerce"
     )
 
-    if not relationship_df.empty:
+    relationship_df[y_column] = pd.to_numeric(
+        relationship_df[y_column],
+        errors="coerce"
+    )
 
+    # Remove infinite and missing values.
+    relationship_df = relationship_df.replace(
+        [float("inf"), float("-inf")],
+        float("nan")
+    ).dropna()
+
+    if (
+        not relationship_df.empty
+        and relationship_df[x_column].nunique() > 1
+        and relationship_df[y_column].nunique() > 1
+    ):
+
+        # Scatter plot without the OLS dependency.
         fig = px.scatter(
             relationship_df,
             x=x_column,
             y=y_column,
-            title=f"{x_column} vs {y_column}",
-            trendline="ols"
+            title=f"{x_column} vs {y_column}"
         )
 
         st.plotly_chart(
@@ -1012,6 +1042,7 @@ if len(eda_numeric_columns) >= 2:
             use_container_width=True
         )
 
+        # Calculate Pearson correlation.
         correlation_value = relationship_df[
             [x_column, y_column]
         ].corr().iloc[0, 1]
@@ -1024,13 +1055,26 @@ if len(eda_numeric_columns) >= 2:
         )
 
     else:
-        st.info("No valid data available for this relationship.")
+        st.info(
+            "Insufficient valid numeric data for "
+            "relationship analysis."
+        )
+
+elif len(relationship_numeric_columns) == 1:
+
+    st.info(
+        "Only one usable numeric column was found. "
+        "Relationship analysis requires at least two "
+        "numeric columns."
+    )
 
 else:
+
     st.info(
-        "At least two numeric columns are required "
+        "No suitable numeric columns were found "
         "for relationship analysis."
     )
+
 
 
 # --------------------------------------------------
